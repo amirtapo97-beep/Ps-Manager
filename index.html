@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<title>مدیریت پلی‌استیشن</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f2f2f7;--card:#fff;--primary:#007aff;--danger:#ff3b30;--success:#34c759;--warning:#ffcc00;--info:#5ac8fa;--text:#1c1c1e;--muted:#8e8e93;--border:#c6c6c8;--radius:12px;--safe:env(safe-area-inset-bottom,0px);--tab:58px}
+html,body{height:100%;width:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;-webkit-text-size-adjust:100%;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%;max-width:900px;margin:0 auto;position:relative}
+header{background:#fff;padding:10px 14px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;min-height:48px;z-index:50}
+header h1{font-size:17px;font-weight:600}
+.hdr-actions{display:flex;gap:6px}
+.save-st{font-size:11px;color:var(--muted);margin-top:2px}
+.save-st.dirty{color:#c9a000}.save-st.ok{color:var(--success)}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;padding-bottom:calc(var(--tab) + var(--safe) + 20px)}
+main.form-pad{padding-bottom:calc(var(--tab) + var(--safe) + 100px)}
+.tabbar{position:fixed;bottom:0;left:0;right:0;max-width:900px;margin:0 auto;height:calc(var(--tab) + var(--safe));background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:flex-start;padding-top:6px;padding-bottom:var(--safe);z-index:300}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:4px 2px;background:none;border:none;color:var(--muted);font-size:10px;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tab.on{color:var(--primary)}
+.tab svg{width:22px;height:22px;pointer-events:none;margin-bottom:2px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 8px rgba(0,0,0,.06);padding:14px;margin-bottom:12px}
+.card-t{font-size:15px;font-weight:600;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+.lbl:first-child{margin-top:0}
+input[type=text],input[type=tel],input[type=number],input[type=date],select,textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:16px;background:#f9f9fb;color:var(--text);font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
+select{background:#f9f9fb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%238e8e93' d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat left 14px center;padding-left:36px}
+input:focus,select:focus{border-color:var(--primary);background:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 16px;border:none;border-radius:12px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn:active{opacity:.85}
+.btn-p{background:var(--primary);color:#fff}.btn-d{background:var(--danger);color:#fff}.btn-s{background:var(--success);color:#fff}.btn-g{background:#e5e5ea;color:var(--text)}
+.btn-sm{min-height:36px;padding:8px 12px;font-size:13px;border-radius:8px}.btn-block{width:100%}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sticky-f{position:fixed;bottom:calc(var(--tab) + var(--safe));left:0;right:0;max-width:900px;margin:0 auto;padding:10px 14px;background:#fff;border-top:1px solid var(--border);z-index:250;display:none}
+.sticky-f.show{display:block}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;color:#fff}
+.b-red{background:var(--danger)}.b-yel{background:var(--warning);color:#000}.b-blu{background:var(--info)}.b-grn{background:var(--success)}
+.item{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:0 1px 8px rgba(0,0,0,.06);cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,.05)}
+.item:active{opacity:.9}
+.item-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item-t{font-weight:600;font-size:15px}.item-m{font-size:13px;color:var(--muted);margin-top:4px}
+.item-p{display:flex;justify-content:space-between;font-size:14px;margin-top:6px;flex-wrap:wrap;gap:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:0 1px 8px rgba(0,0,0,.06);text-align:center}
+.stat .v{font-size:20px;font-weight:700;color:var(--primary)}.stat .l{font-size:12px;color:var(--muted);margin-top:4px}
+.check{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 12px;margin-bottom:8px;background:#f2f2f7;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.check input[type=checkbox]{width:24px;height:24px;min-width:24px;accent-color:var(--primary)}
+.check .nm{flex:1;font-size:14px}.check .pr{font-size:12px;color:var(--muted)}
+.check input[type=number]{width:68px;min-height:40px;padding:8px;text-align:center;font-size:16px}
+.search{position:sticky;top:0;z-index:20;background:var(--bg);padding-bottom:10px}
+.search input{background:#e5e5ea;border:none}
+.frow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fbtn{min-height:40px;padding:8px 12px;border:none;border-radius:8px;background:#e5e5ea;color:var(--text);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fbtn.on{background:var(--primary);color:#fff}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:none;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.modal{background:#fff;width:100%;max-width:900px;max-height:88vh;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + var(--safe));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.modal-h h2{font-size:18px}
+.calc{background:#f0f7ff;border:1px solid #cce0ff;border-radius:12px;padding:12px;margin-top:14px}
+.calc-r{display:flex;justify-content:space-between;margin:6px 0;font-size:15px}
+.calc-r.tot{font-weight:700;font-size:17px;border-top:1px solid #cce0ff;padding-top:8px;margin-top:8px}
+.empty{text-align:center;padding:32px 16px;color:var(--muted);font-size:14px}
+.toast{position:fixed;bottom:calc(var(--tab) + var(--safe) + 16px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.88);color:#fff;padding:12px 18px;border-radius:24px;font-size:14px;z-index:2000;opacity:0;pointer-events:none;max-width:90%;text-align:center;transition:opacity .25s}
+.toast.show{opacity:1}
+.info{background:#fff8e6;border:1px solid #ffe0a3;border-radius:10px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:12px;color:#664d03}
+.spick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.sopt{min-height:52px;border:2px solid var(--border);border-radius:10px;background:#f9f9fb;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;color:var(--text);-webkit-tap-highlight-color:transparent}
+.sopt.r{border-color:var(--danger);background:#ffecea;color:var(--danger)}
+.sopt.y{border-color:#e6b800;background:#fff8e0;color:#8a6d00}
+.sopt.b{border-color:var(--info);background:#e8f6ff;color:#0077a8}
+.sopt.g{border-color:var(--success);background:#e8f8ee;color:#1a7a3a}
+.rsum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.rchip{background:var(--card);border-radius:10px;padding:12px;box-shadow:0 1px 8px rgba(0,0,0,.06);text-align:center}
+.rchip .v{font-size:18px;font-weight:700;color:var(--primary)}.rchip .l{font-size:11px;color:var(--muted);margin-top:2px}
+.price-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.price-row label{margin:0;flex:1;font-size:14px}
+.price-row input{width:130px;text-align:left;direction:ltr;min-height:42px}
+.page{display:none}.page.on{display:block}
+@media(min-width:600px){.grid2{grid-template-columns:repeat(4,1fr)}.rsum{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div>
+    <h1 id="ptitle">داشبورد</h1>
+    <div class="save-st ok" id="sstatus">● ذخیره در مرورگر</div>
+  </div>
+  <div class="hdr-actions">
+    <button type="button" class="btn btn-sm btn-s" id="btnBackup">پشتیبان</button>
+    <button type="button" class="btn btn-sm btn-g" id="btnExcel">Excel</button>
+  </div>
+</header>
+<main id="main">
+<section id="p-dashboard" class="page on">
+  <div class="grid2" id="dashStats"></div>
+  <div class="card"><div class="card-t">آخرین دستگاه‌ها</div><div id="dashRecent"></div></div>
+</section>
+<section id="p-list" class="page">
+  <div class="search"><input type="text" id="search" placeholder="جستجو: نام، تلفن، سفارش..." autocomplete="off"></div>
+  <div class="frow" id="filters">
+    <button type="button" class="fbtn on" data-f="all">همه</button>
+    <button type="button" class="fbtn" data-f="acceptance">پذیرش</button>
+    <button type="button" class="fbtn" data-f="inprogress">در حال انجام</button>
+    <button type="button" class="fbtn" data-f="ready">آماده</button>
+    <button type="button" class="fbtn" data-f="delivered">تحویل شده</button>
+  </div>
+  <div id="list"></div>
+</section>
+<section id="p-new" class="page">
+  <form id="form" onsubmit="return false;">
+    <div class="card">
+      <div class="card-t">اطلاعات مشتری</div>
+      <label class="lbl" for="cname">نام مشتری *</label>
+      <input type="text" id="cname" placeholder="نام کامل" autocomplete="name">
+      <label class="lbl" for="cphone">شماره تماس *</label>
+      <input type="tel" id="cphone" placeholder="09xxxxxxxxx" inputmode="tel" autocomplete="tel">
+      <div class="row">
+        <div><label class="lbl" for="daccept">تاریخ پذیرش</label><input type="text" id="daccept" placeholder="1403/09/15"></div>
+        <div><label class="lbl" for="ddeliv">تاریخ تحویل</label><input type="text" id="ddeliv" placeholder="1403/09/20"></div>
+      </div>
+      <label class="lbl" for="dtype">نوع دستگاه *</label>
+      <select id="dtype"><option value="PS4">PS4</option><option value="PS5">PS5</option></select>
+      <label class="lbl" for="ctype">نوع کپی‌خور</label>
+      <select id="ctype"></select>
+    </div>
+    <div class="card"><div class="card-t">خدمات</div><div id="svcs"></div>
+      <div class="calc"><div class="calc-r"><span>سهم من</span><span id="cShare">۰</span></div><div class="calc-r tot"><span>مبلغ مشتری</span><span id="cCust">۰</span></div></div>
+    </div>
+    <div class="card">
+      <div class="card-t">بیعانه</div>
+      <label class="lbl" for="deposit">مبلغ بیعانه (تومان)</label>
+      <input type="number" id="deposit" value="0" min="0" inputmode="numeric">
+      <div class="calc" style="margin-top:10px">
+        <div class="calc-r"><span>کل مبلغ مشتری</span><span id="tCust">۰</span></div>
+        <div class="calc-r"><span>بیعانه</span><span id="tDep">۰</span></div>
+        <div class="calc-r tot"><span>مانده</span><span id="tRem">۰</span></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-t">اقلام همراه</div><div id="accs"></div>
+      <label class="lbl" for="accOther">توضیحات سایر</label>
+      <input type="text" id="accOther" placeholder="توضیح...">
+    </div>
+    <div class="card">
+      <div class="card-t">وضعیت</div>
+      <label class="lbl" for="status">وضعیت دستگاه</label>
+      <select id="status">
+        <option value="acceptance">پذیرش (قرمز)</option>
+        <option value="inprogress">در حال انجام (زرد)</option>
+        <option value="ready">آماده تحویل (آبی)</option>
+        <option value="delivered">تحویل شد (سبز)</option>
+      </select>
+    </div>
+    <div style="height:16px"></div>
+  </form>
+</section>
+<section id="p-reports" class="page">
+  <div class="card">
+    <div class="card-t">بازه زمانی</div>
+    <div class="frow">
+      <button type="button" class="fbtn on" data-r="week">هفته اخیر</button>
+      <button type="button" class="fbtn" data-r="month">ماه اخیر</button>
+      <button type="button" class="fbtn" data-r="custom">بازه دلخواه</button>
+    </div>
+    <div id="customBox" style="display:none">
+      <div class="row">
+        <div><label class="lbl" for="rFrom">از تاریخ</label><input type="date" id="rFrom"></div>
+        <div><label class="lbl" for="rTo">تا تاریخ</label><input type="date" id="rTo"></div>
+      </div>
+      <button type="button" class="btn btn-p btn-block" id="btnRange" style="margin-top:10px">اعمال بازه</button>
+    </div>
+    <p id="rLabel" style="font-size:13px;color:var(--muted);margin-top:8px"></p>
+  </div>
+  <div class="rsum" id="rSum"></div>
+  <div class="card"><div class="card-t">خدمات این بازه</div><div id="rSvcs"></div></div>
+  <div class="card"><div class="card-t">لیست دستگاه‌ها</div><div id="rList"></div></div>
+</section>
+<section id="p-owner" class="page">
+  <div class="card">
+    <div class="card-t">صاحب کار</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">فقط سهم شما نمایش داده می‌شود.</p>
+    <div id="oList"></div>
+    <div class="calc" style="margin-top:14px"><div class="calc-r tot"><span>جمع سهم من</span><span id="oTotal">۰</span></div></div>
+  </div>
+  <div class="card">
+    <div class="card-t">تسویه</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">تحویل‌شده و پرداخت‌نشده</p>
+    <div id="oSettle"></div>
+    <div class="btns"><button type="button" class="btn btn-s" id="btnSettle">ثبت تسویه</button></div>
+  </div>
+  <div class="card"><div class="card-t">آرشیو تسویه</div><div id="oArch"></div></div>
+</section>
+<section id="p-settings" class="page">
+  <div class="card">
+    <div class="card-t">ذخیره و پشتیبان</div>
+    <div class="info">داده‌ها در حافظه مرورگر ذخیره می‌شوند. روی گوشی دکمه پشتیبان را بزنید و فایل را در Files نگه دارید.</div>
+    <div class="btns">
+      <button type="button" class="btn btn-s" id="btnJson">دانلود database.json</button>
+      <button type="button" class="btn btn-g" id="btnImport">وارد کردن JSON</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+  </div>
+  <div class="card">
+    <div class="card-t"><span>قیمت‌ها (سهم من)</span>
+      <label style="margin:0;display:flex;align-items:center;gap:6px;font-size:13px">
+        <input type="checkbox" id="editMode" style="width:20px;height:20px"> Edit Mode
+      </label>
+    </div>
+    <div id="prices"></div>
+    <button type="button" class="btn btn-p btn-block" id="btnSavePrices" style="margin-top:12px;display:none">ذخیره قیمت‌ها</button>
+  </div>
+  <div class="card"><div class="card-t">بازیابی حذف‌شده‌ها</div><div id="trash"></div></div>
+  <div class="card"><div class="card-t">خطرناک</div>
+    <button type="button" class="btn btn-d btn-block" id="btnClear">پاک کردن همه داده‌ها</button>
+  </div>
+</section>
+</main>
+<div class="sticky-f" id="stickyF">
+  <button type="button" class="btn btn-p btn-block" id="btnSave">ثبت سفارش</button>
+</div>
+<nav class="tabbar">
+  <button type="button" class="tab on" data-p="dashboard"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>داشبورد</button>
+  <button type="button" class="tab" data-p="list"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>لیست</button>
+  <button type="button" class="tab" data-p="new"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>ثبت</button>
+  <button type="button" class="tab" data-p="reports"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>گزارش</button>
+  <button type="button" class="tab" data-p="owner"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>صاحب‌کار</button>
+  <button type="button" class="tab" data-p="settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>تنظیمات</button>
+</nav>
+</div>
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-h"><h2 id="mTitle">جزئیات</h2><button type="button" class="btn btn-sm btn-g" id="mClose">بستن</button></div>
+    <div id="mBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY='ps_repair_db_v1';
+var DEF={ps4_copy:100000,ps4_game:100000,ps5_copy:400000,ps5_game_copy:200000,ps5_game_account:100000,ps5_service:200000,vip_service:250000,gta6:400000};
+var ST={acceptance:{l:'پذیرش',c:'b-red',s:'r'},inprogress:{l:'در حال انجام',c:'b-yel',s:'y'},ready:{l:'آماده تحویل',c:'b-blu',s:'b'},delivered:{l:'تحویل شد',c:'b-grn',s:'g'}};
+var COPY={PS4:['Web','CD'],PS5:['WebKit','YouTube','CD']};
+var db={orders:[],nextOrderNum:1,prices:{},settlements:[],trash:[],lastSettlementDate:null,dirty:false};
+for(var k in DEF) db.prices[k]=DEF[k];
+var filter='all', editId=null, rRange='week', rFrom=null, rTo=null;
+function num(n){return Number(n||0).toLocaleString('fa-IR');}
+function toast(m){var el=document.getElementById('toast');el.textContent=m;el.className='toast show';setTimeout(function(){el.className='toast';},2800);}
+function oid(){return 'PS-'+String(db.nextOrderNum).padStart(5,'0');}
+function today(){var d=new Date();return (d.getFullYear()-621)+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');}
+function setSave(){var el=document.getElementById('sstatus');if(db.dirty){el.textContent='● تغییرات ذخیره‌نشده';el.className='save-st dirty';}else{el.textContent='● ذخیره در مرورگر';el.className='save-st ok';}}
+function dirty(){db.dirty=true;setSave();}
+function exportObj(){return {orders:db.orders,nextOrderNum:db.nextOrderNum,prices:db.prices,settlements:db.settlements,trash:db.trash,lastSettlementDate:db.lastSettlementDate,exportedAt:new Date().toISOString()};}
+function saveLS(){try{localStorage.setItem(KEY,JSON.stringify({orders:db.orders,nextOrderNum:db.nextOrderNum,prices:db.prices,settlements:db.settlements,trash:db.trash,lastSettlementDate:db.lastSettlementDate}));db.dirty=false;setSave();return true;}catch(e){toast('خطا در ذخیره');return false;}}
+function loadLS(){try{var raw=localStorage.getItem(KEY);if(!raw)return;var d=JSON.parse(raw);db.orders=d.orders||[];db.nextOrderNum=d.nextOrderNum||1;db.prices={};for(var k in DEF)db.prices[k]=(d.prices&&d.prices[k]!=null)?d.prices[k]:DEF[k];db.settlements=d.settlements||[];db.trash=d.trash||[];db.lastSettlementDate=d.lastSettlementDate||null;db.dirty=false;setSave();}catch(e){}}
+function dlJSON(){var blob=new Blob([JSON.stringify(exportObj(),null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='database.json';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},500);toast('دانلود شد – در Files ذخیره کنید');}
+function dlExcel(){var h=['شماره','نام','تلفن','دستگاه','کپی‌خور','پذیرش','تحویل','وضعیت','سهم','مشتری','بیعانه','مانده','تسویه','خدمات','اقلام'];var rows=db.orders.map(function(o){return [o.orderId,o.customerName,o.phone,o.deviceType,o.copyType||'',o.dateAccept||'',o.dateDelivery||'',(ST[o.status]?ST[o.status].l:o.status),o.shareAmount,o.customerAmount,o.deposit,(o.customerAmount||0)-(o.deposit||0),o.settled?'بله':'خیر',(o.services||[]).map(function(s){return s.name+(s.qty>1?'×'+s.qty:'');}).join(' | '),fmtAcc(o.accessories)];});var csv='\uFEFF'+h.join(',')+'\n';rows.forEach(function(r){csv+=r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',')+'\n';});var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='orders.csv';a.click();toast('Excel دانلود شد');}
+function fmtAcc(a){if(!a)return '';var p=[];if(a.bag)p.push('کیف');if(a.controller)p.push('دسته×'+(a.controllerQty||1));if(a.hdmi)p.push('HDMI×'+(a.hdmiQty||1));if(a.power)p.push('برق×'+(a.powerQty||1));if(a.charge)p.push('شارژ');if(a.flash)p.push('فلش');if(a.hdd)p.push('هارد');if(a.dongle)p.push('دانگل');if(a.other)p.push('سایر:'+(a.otherText||''));return p.join('، ');}
+setInterval(function(){if(db.dirty)saveLS();},5*60*1000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&db.dirty)saveLS();});
+window.addEventListener('pagehide',function(){if(db.dirty)saveLS();});
+function selSvcs(){var out=[];var cbs=document.querySelectorAll('#svcs .scb:checked');for(var i=0;i<cbs.length;i++){var cb=cbs[i],key=cb.getAttribute('data-key');var qEl=document.querySelector('#svcs input[data-qty="'+key+'"]');var qty=qEl?Math.max(1,parseInt(qEl.value,10)||1):1;var price=db.prices[key]||0;out.push({key:key,name:cb.getAttribute('data-name'),qty:qty,unitPrice:price,total:price*qty});}return out;}
+function recalc(){var sv=selSvcs(),share=0;for(var i=0;i<sv.length;i++)share+=sv[i].total;var cust=share*2,dep=parseInt(document.getElementById('deposit').value,10)||0;var rem=Math.max(0,cust-dep);document.getElementById('cShare').textContent=num(share);document.getElementById('cCust').textContent=num(cust);document.getElementById('tCust').textContent=num(cust);document.getElementById('tDep').textContent=num(dep);document.getElementById('tRem').textContent=num(rem);return {share:share,customer:cust,deposit:dep,remaining:rem,services:sv};}
+function renderSvcs(){var dev=document.getElementById('dtype').value,items=[];if(dev==='PS4'){items.push({k:'ps4_copy',n:'کپی‌خور PS4',q:0});items.push({k:'ps4_game',n:'نصب بازی PS4',q:1});}else{items.push({k:'ps5_copy',n:'کپی‌خور PS5',q:0});items.push({k:'ps5_game_copy',n:'نصب بازی PS5 کپی‌خور',q:1});items.push({k:'ps5_game_account',n:'نصب بازی PS5 اکانتی',q:1});items.push({k:'ps5_service',n:'سرویس PS5',q:0});}items.push({k:'vip_service',n:'سرویس VIP',q:0});items.push({k:'gta6',n:'نصب GTA VI',q:0});var html='';for(var i=0;i<items.length;i++){var it=items[i];html+='<label class="check"><input type="checkbox" class="scb" data-key="'+it.k+'" data-name="'+it.n+'"><span class="nm">'+it.n+' <span class="pr">('+num(db.prices[it.k])+' ت)</span></span>';if(it.q)html+='<input type="number" data-qty="'+it.k+'" value="1" min="1" inputmode="numeric">';html+='</label>';}document.getElementById('svcs').innerHTML=html;var els=document.querySelectorAll('#svcs .scb, #svcs input[type=number]');for(var j=0;j<els.length;j++){els[j].addEventListener('change',recalc);els[j].addEventListener('input',recalc);}}
+function renderAcc(){var items=[{k:'bag',n:'کیف',q:0},{k:'controller',n:'دسته',q:1},{k:'hdmi',n:'HDMI',q:1},{k:'power',n:'کابل برق',q:1},{k:'charge',n:'کابل شارژ',q:0},{k:'flash',n:'فلش',q:0},{k:'hdd',n:'هارد',q:0},{k:'dongle',n:'دانگل',q:0},{k:'other',n:'سایر',q:0}];var html='';for(var i=0;i<items.length;i++){var it=items[i];html+='<label class="check"><input type="checkbox" data-acc="'+it.k+'"><span class="nm">'+it.n+'</span>';if(it.q)html+='<input type="number" data-qty="'+it.k+'" value="1" min="0" inputmode="numeric">';html+='</label>';}document.getElementById('accs').innerHTML=html;}
+function updCopy(){var d=document.getElementById('dtype').value,s=document.getElementById('ctype'),arr=COPY[d],h='';for(var i=0;i<arr.length;i++)h+='<option value="'+arr[i]+'">'+arr[i]+'</option>';s.innerHTML=h;}
+function collect(){var calc=recalc();function chk(k){var el=document.querySelector('[data-acc="'+k+'"]');return el?!!el.checked:false;}function qty(k){var el=document.querySelector('[data-qty="'+k+'"]');return el?(parseInt(el.value,10)||1):1;}return {customerName:document.getElementById('cname').value.trim(),phone:document.getElementById('cphone').value.trim(),dateAccept:document.getElementById('daccept').value.trim(),dateDelivery:document.getElementById('ddeliv').value.trim(),deviceType:document.getElementById('dtype').value,copyType:document.getElementById('ctype').value,status:document.getElementById('status').value,services:calc.services,shareAmount:calc.share,customerAmount:calc.customer,deposit:calc.deposit,accessories:{bag:chk('bag'),controller:chk('controller'),controllerQty:qty('controller'),hdmi:chk('hdmi'),hdmiQty:qty('hdmi'),power:chk('power'),powerQty:qty('power'),charge:chk('charge'),flash:chk('flash'),hdd:chk('hdd'),dongle:chk('dongle'),other:chk('other'),otherText:document.getElementById('accOther').value.trim()},settled:false,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};}
+function resetForm(){document.getElementById('form').reset();document.getElementById('daccept').value=today();document.getElementById('deposit').value='0';editId=null;document.getElementById('btnSave').textContent='ثبت سفارش';renderSvcs();renderAcc();updCopy();recalc();}
+function saveOrder(){var data=collect();if(!data.customerName||!data.phone){toast('نام و تلفن الزامی است');return;}if(editId){for(var i=0;i<db.orders.length;i++){if(db.orders[i].id===editId){var old=db.orders[i];data.orderId=old.orderId;data.id=old.id;data.settled=old.settled;data.settlementId=old.settlementId;data.createdAt=old.createdAt;db.orders[i]=data;break;}}toast('ویرایش شد');}else{data.id='ord_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);data.orderId=oid();db.nextOrderNum++;db.orders.unshift(data);toast('ثبت شد: '+data.orderId);}dirty();saveLS();resetForm();go('list');renderAll();}
+function delOrder(id){if(!confirm('حذف شود؟'))return;for(var i=0;i<db.orders.length;i++){if(db.orders[i].id===id){var r=db.orders.splice(i,1)[0];r.deletedAt=new Date().toISOString();db.trash.unshift(r);if(db.trash.length>10)db.trash=db.trash.slice(0,10);break;}}dirty();saveLS();toast('حذف شد');closeM();renderAll();}
+function restore(i){var item=db.trash.splice(i,1)[0];if(!item)return;delete item.deletedAt;db.orders.unshift(item);dirty();saveLS();toast('بازیابی شد');renderAll();}
+function settle(){var cbs=document.querySelectorAll('#oSettle input[type=checkbox]:checked');if(!cbs.length){toast('حداقل یکی را انتخاب کنید');return;}var ids=[],selected=[],total=0;for(var i=0;i<cbs.length;i++)ids.push(cbs[i].value);for(var j=0;j<db.orders.length;j++){if(ids.indexOf(db.orders[j].id)>=0){selected.push(db.orders[j]);total+=(db.orders[j].shareAmount||0);}}var sid='STL-'+Date.now().toString().slice(-8);var stl={id:sid,date:new Date().toLocaleDateString('fa-IR'),amount:total,orderIds:ids,orders:selected.map(function(o){return {orderId:o.orderId,name:o.customerName,share:o.shareAmount};})};for(var k=0;k<selected.length;k++){selected[k].settled=true;selected[k].settlementId=sid;}db.settlements.unshift(stl);db.lastSettlementDate=stl.date;dirty();saveLS();toast('تسویه '+sid);renderAll();}
+function setStatus(id,ns){for(var i=0;i<db.orders.length;i++){if(db.orders[i].id===id&&ST[ns]){db.orders[i].status=ns;db.orders[i].updatedAt=new Date().toISOString();dirty();saveLS();toast(ST[ns].l);openDetail(id);renderAll();return;}}}
+function bounds(){var now=new Date(),from,to=new Date(now);to.setHours(23,59,59,999);if(rRange==='week'){from=new Date(now.getTime()-7*864e5);from.setHours(0,0,0,0);}else if(rRange==='month'){from=new Date(now.getTime()-30*864e5);from.setHours(0,0,0,0);}else{from=rFrom?new Date(rFrom):new Date(now.getTime()-30*864e5);from.setHours(0,0,0,0);to=rTo?new Date(rTo):to;to.setHours(23,59,59,999);}return {from:from,to:to};}
+function inRange(){var b=bounds(),out=[];for(var i=0;i<db.orders.length;i++){var t=new Date(db.orders[i].createdAt||0);if(t>=b.from&&t<=b.to)out.push(db.orders[i]);}return out;}
+function card(o,showC){var st=ST[o.status]||{l:o.status,c:''};var h='<div class="item" data-id="'+o.id+'"><div class="item-h"><span class="item-t">'+o.customerName+'</span><span class="badge '+st.c+'">'+st.l+'</span></div><div class="item-m">'+o.orderId+' · '+o.deviceType+' · '+o.phone+'</div><div class="item-p"><span>سهم: '+num(o.shareAmount)+'</span>';if(showC)h+='<span>مشتری: '+num(o.customerAmount)+'</span>';h+='</div>';if(o.settled)h+='<div style="font-size:12px;color:var(--success);margin-top:4px">✓ تسویه</div>';h+='</div>';return h;}
+function bindCards(root){var items=root.querySelectorAll('.item[data-id]');for(var i=0;i<items.length;i++){items[i].addEventListener('click',function(e){openDetail(e.currentTarget.getAttribute('data-id'));});}}
+function renderDash(){var now=new Date(),w=new Date(now-7*864e5),m=new Date(now-30*864e5);var paid=0,unpaid=0,wc=0,mc=0;for(var i=0;i<db.orders.length;i++){var o=db.orders[i];if(o.settled)paid++;if(!o.settled&&o.status==='delivered')unpaid++;var t=new Date(o.createdAt||0);if(t>=w)wc++;if(t>=m)mc++;}document.getElementById('dashStats').innerHTML='<div class="stat"><div class="v">'+num(paid)+'</div><div class="l">پرداخت شده</div></div><div class="stat"><div class="v">'+num(unpaid)+'</div><div class="l">پرداخت نشده</div></div><div class="stat"><div class="v">'+num(wc)+'</div><div class="l">این هفته</div></div><div class="stat"><div class="v">'+num(mc)+'</div><div class="l">این ماه</div></div><div class="stat" style="grid-column:span 2"><div class="v" style="font-size:16px">'+(db.lastSettlementDate||'—')+'</div><div class="l">آخرین تسویه</div></div>';var rec=db.orders.slice(0,5),h='';if(!rec.length)h='<div class="empty">سفارشی نیست</div>';else for(var j=0;j<rec.length;j++)h+=card(rec[j],true);var el=document.getElementById('dashRecent');el.innerHTML=h;bindCards(el);}
+function renderList(){var q=(document.getElementById('search').value||'').trim().toLowerCase(),list=[];for(var i=0;i<db.orders.length;i++){var o=db.orders[i];if(filter!=='all'&&o.status!==filter)continue;if(q){var ok=(o.customerName||'').toLowerCase().indexOf(q)>=0||(o.phone||'').indexOf(q)>=0||(o.orderId||'').toLowerCase().indexOf(q)>=0;if(!ok)continue;}list.push(o);}var h='';if(!list.length)h='<div class="empty">موردی نیست</div>';else for(var j=0;j<list.length;j++)h+=card(list[j],true);var el=document.getElementById('list');el.innerHTML=h;bindCards(el);}
+function renderReports(){var list=inRange(),b=bounds();document.getElementById('rLabel').textContent='بازه: '+b.from.toLocaleDateString('fa-IR')+' تا '+b.to.toLocaleDateString('fa-IR')+' · '+list.length+' مورد';var del=0,ps4=0,ps5=0,share=0,cust=0;for(var i=0;i<list.length;i++){var o=list[i];if(o.status==='delivered')del++;if(o.deviceType==='PS4')ps4++;else if(o.deviceType==='PS5')ps5++;share+=(o.shareAmount||0);cust+=(o.customerAmount||0);}document.getElementById('rSum').innerHTML='<div class="rchip"><div class="v">'+num(list.length)+'</div><div class="l">کل دستگاه</div></div><div class="rchip"><div class="v">'+num(del)+'</div><div class="l">تحویل شده</div></div><div class="rchip"><div class="v">'+num(ps4)+'</div><div class="l">PS4</div></div><div class="rchip"><div class="v">'+num(ps5)+'</div><div class="l">PS5</div></div><div class="rchip"><div class="v">'+num(share)+'</div><div class="l">جمع سهم من</div></div><div class="rchip"><div class="v">'+num(cust)+'</div><div class="l">جمع مشتری</div></div>';var map={};for(var j=0;j<list.length;j++){var sv=list[j].services||[];for(var k=0;k<sv.length;k++){var n=sv[k].name;if(!map[n])map[n]={c:0,s:0};map[n].c+=(sv[k].qty||1);map[n].s+=(sv[k].total||0);}}var keys=Object.keys(map),sh='';if(!keys.length)sh='<div class="empty">خدماتی نیست</div>';else for(var x=0;x<keys.length;x++){sh+='<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px"><span>'+keys[x]+' × '+num(map[keys[x]].c)+'</span><span>'+num(map[keys[x]].s)+' ت</span></div>';}document.getElementById('rSvcs').innerHTML=sh;var lh='';if(!list.length)lh='<div class="empty">دستگاهی نیست</div>';else for(var y=0;y<list.length;y++)lh+=card(list[y],true);var rl=document.getElementById('rList');rl.innerHTML=lh;bindCards(rl);}
+function renderOwner(){var list=[],total=0;for(var i=0;i<db.orders.length;i++)if(!db.orders[i].settled){list.push(db.orders[i]);total+=(db.orders[i].shareAmount||0);}var h='';if(!list.length)h='<div class="empty">موردی نیست</div>';else for(var j=0;j<list.length;j++){var o=list[j],st=ST[o.status]||{};h+='<div class="item" style="cursor:default"><div class="item-h"><span class="item-t">'+o.customerName+'</span><span class="badge '+(st.c||'')+'">'+(st.l||'')+'</span></div><div class="item-m">'+o.orderId+'</div><div class="item-p"><span>سهم: '+num(o.shareAmount)+'</span></div></div>';}document.getElementById('oList').innerHTML=h;document.getElementById('oTotal').textContent=num(total);var cand=[],ch='';for(var k=0;k<db.orders.length;k++){var x=db.orders[k];if(x.status==='delivered'&&!x.settled)cand.push(x);}if(!cand.length)ch='<p style="color:var(--muted);font-size:13px">آماده تسویه نیست</p>';else for(var m=0;m<cand.length;m++){ch+='<label class="check"><input type="checkbox" value="'+cand[m].id+'"><span class="nm" style="font-size:13px">'+cand[m].orderId+' – '+cand[m].customerName+' – '+num(cand[m].shareAmount)+'</span></label>';}document.getElementById('oSettle').innerHTML=ch;var ah='';if(!db.settlements.length)ah='<p style="color:var(--muted);font-size:13px">تسویه‌ای نیست</p>';else for(var n=0;n<db.settlements.length;n++){var s=db.settlements[n];ah+='<div class="item" style="cursor:default"><div class="item-h"><span class="item-t">'+s.id+'</span><span>'+num(s.amount)+' ت</span></div><div class="item-m">'+s.date+' · '+s.orders.length+' مشتری</div><div style="font-size:12px;margin-top:4px">'+s.orders.map(function(z){return z.orderId+' ('+z.name+')';}).join('، ')+'</div></div>';}document.getElementById('oArch').innerHTML=ah;}
+function renderSettings(){var labels={ps4_copy:'کپی‌خور PS4',ps4_game:'نصب بازی PS4',ps5_copy:'کپی‌خور PS5',ps5_game_copy:'نصب PS5 کپی‌خور',ps5_game_account:'نصب PS5 اکانتی',ps5_service:'سرویس PS5',vip_service:'سرویس VIP',gta6:'نصب GTA VI'};var em=document.getElementById('editMode').checked;document.getElementById('btnSavePrices').style.display=em?'block':'none';var ph='';for(var k in labels){ph+='<div class="price-row"><label>'+labels[k]+'</label><input type="number" data-pk="'+k+'" value="'+db.prices[k]+'" '+(em?'':'readonly')+' min="0" step="1000" inputmode="numeric"></div>';}document.getElementById('prices').innerHTML=ph;var th='';if(!db.trash.length)th='<p style="color:var(--muted);font-size:13px">سطل خالی</p>';else for(var i=0;i<db.trash.length;i++){th+='<div class="item" style="cursor:default"><div class="item-h"><span>'+db.trash[i].orderId+' – '+db.trash[i].customerName+'</span><button type="button" class="btn btn-sm btn-p" data-res="'+i+'">بازیابی</button></div></div>';}document.getElementById('trash').innerHTML=th;var rbs=document.querySelectorAll('[data-res]');for(var j=0;j<rbs.length;j++){rbs[j].addEventListener('click',function(e){restore(parseInt(e.currentTarget.getAttribute('data-res'),10));});}}
+function openDetail(id){var o=null;for(var i=0;i<db.orders.length;i++)if(db.orders[i].id===id){o=db.orders[i];break;}if(!o)return;var st=ST[o.status]||{};document.getElementById('mTitle').textContent=o.orderId;var sb='';for(var k in ST){var cls=o.status===k?ST[k].s:'';sb+='<button type="button" class="sopt '+cls+'" data-st="'+k+'">'+ST[k].l+'</button>';}var svh='-';if(o.services&&o.services.length){svh='';for(var s=0;s<o.services.length;s++){var x=o.services[s];svh+='• '+x.name+(x.qty>1?' ×'+x.qty:'')+' = '+num(x.total)+'<br>';}}var html='<p><strong>مشتری:</strong> '+o.customerName+'</p><p><strong>تلفن:</strong> '+o.phone+'</p><p><strong>دستگاه:</strong> '+o.deviceType+' ('+(o.copyType||'-')+')</p><p><strong>پذیرش:</strong> '+(o.dateAccept||'-')+' | <strong>تحویل:</strong> '+(o.dateDelivery||'-')+'</p><p><strong>وضعیت:</strong> <span class="badge '+st.c+'">'+st.l+'</span></p><div style="font-weight:600;margin-top:14px;margin-bottom:6px">تغییر وضعیت</div><div class="spick">'+sb+'</div><p style="margin-top:10px"><strong>خدمات:</strong><br>'+svh+'</p><p><strong>سهم من:</strong> '+num(o.shareAmount)+'</p><p><strong>مبلغ مشتری:</strong> '+num(o.customerAmount)+'</p><p><strong>بیعانه:</strong> '+num(o.deposit)+' | <strong>مانده:</strong> '+num((o.customerAmount||0)-(o.deposit||0))+'</p><p><strong>اقلام:</strong> '+(fmtAcc(o.accessories)||'-')+'</p><p><strong>تسویه:</strong> '+(o.settled?'بله ('+(o.settlementId||'')+')':'خیر')+'</p><div class="btns" style="margin-top:16px"><button type="button" class="btn btn-p" id="mEdit">ویرایش</button><button type="button" class="btn btn-d" id="mDel">حذف</button></div>';document.getElementById('mBody').innerHTML=html;var sbs=document.querySelectorAll('#mBody [data-st]');for(var a=0;a<sbs.length;a++){sbs[a].addEventListener('click',function(e){setStatus(id,e.currentTarget.getAttribute('data-st'));});}document.getElementById('mEdit').addEventListener('click',function(){editOrder(id);});document.getElementById('mDel').addEventListener('click',function(){delOrder(id);});document.getElementById('overlay').className='overlay show';}
+function closeM(){document.getElementById('overlay').className='overlay';}
+function editOrder(id){var o=null;for(var i=0;i<db.orders.length;i++)if(db.orders[i].id===id){o=db.orders[i];break;}if(!o)return;editId=id;document.getElementById('cname').value=o.customerName;document.getElementById('cphone').value=o.phone;document.getElementById('daccept').value=o.dateAccept||'';document.getElementById('ddeliv').value=o.dateDelivery||'';document.getElementById('dtype').value=o.deviceType;updCopy();document.getElementById('ctype').value=o.copyType||'';document.getElementById('status').value=o.status;document.getElementById('deposit').value=o.deposit||0;document.getElementById('btnSave').textContent='ذخیره تغییرات';renderSvcs();if(o.services){for(var s=0;s<o.services.length;s++){var cb=document.querySelector('#svcs input[data-key="'+o.services[s].key+'"]');if(cb)cb.checked=true;var qe=document.querySelector('#svcs input[data-qty="'+o.services[s].key+'"]');if(qe)qe.value=o.services[s].qty||1;}}renderAcc();var acc=o.accessories||{};var keys=['bag','controller','hdmi','power','charge','flash','hdd','dongle','other'];for(var k=0;k<keys.length;k++){var el=document.querySelector('[data-acc="'+keys[k]+'"]');if(el)el.checked=!!acc[keys[k]];}var cq=document.querySelector('[data-qty="controller"]');if(cq)cq.value=acc.controllerQty||1;var hq=document.querySelector('[data-qty="hdmi"]');if(hq)hq.value=acc.hdmiQty||1;var pq=document.querySelector('[data-qty="power"]');if(pq)pq.value=acc.powerQty||1;document.getElementById('accOther').value=acc.otherText||'';recalc();closeM();go('new');toast('در حال ویرایش');}
+function renderAll(){renderDash();renderList();renderOwner();renderSettings();renderReports();}
+function go(p){var pages=document.querySelectorAll('.page');for(var i=0;i<pages.length;i++)pages[i].className='page';var tabs=document.querySelectorAll('.tab');for(var j=0;j<tabs.length;j++)tabs[j].className='tab';document.getElementById('p-'+p).className='page on';var t=document.querySelector('.tab[data-p="'+p+'"]');if(t)t.className='tab on';var titles={dashboard:'داشبورد',list:'لیست',new:editId?'ویرایش':'ثبت جدید',reports:'گزارش',owner:'صاحب کار',settings:'تنظیمات'};document.getElementById('ptitle').textContent=titles[p]||'';var main=document.getElementById('main'),foot=document.getElementById('stickyF');if(p==='new'){main.className='form-pad';foot.className='sticky-f show';if(!editId)resetForm();}else{main.className='';foot.className='sticky-f';}if(p==='list')renderList();if(p==='owner')renderOwner();if(p==='settings')renderSettings();if(p==='dashboard')renderDash();if(p==='reports')renderReports();}
+var tabs=document.querySelectorAll('.tab');for(var ti=0;ti<tabs.length;ti++){tabs[ti].addEventListener('click',function(e){go(e.currentTarget.getAttribute('data-p'));});}
+document.getElementById('btnSave').addEventListener('click',saveOrder);
+document.getElementById('dtype').addEventListener('change',function(){updCopy();renderSvcs();recalc();});
+document.getElementById('deposit').addEventListener('input',recalc);
+document.getElementById('search').addEventListener('input',renderList);
+var fbs=document.querySelectorAll('#filters .fbtn');for(var fi=0;fi<fbs.length;fi++){fbs[fi].addEventListener('click',function(e){for(var x=0;x<fbs.length;x++)fbs[x].className='fbtn';e.currentTarget.className='fbtn on';filter=e.currentTarget.getAttribute('data-f');renderList();});}
+var rbs=document.querySelectorAll('[data-r]');for(var ri=0;ri<rbs.length;ri++){rbs[ri].addEventListener('click',function(e){for(var x=0;x<rbs.length;x++)rbs[x].className='fbtn';e.currentTarget.className='fbtn on';rRange=e.currentTarget.getAttribute('data-r');document.getElementById('customBox').style.display=rRange==='custom'?'block':'none';if(rRange!=='custom')renderReports();});}
+document.getElementById('btnRange').addEventListener('click',function(){rFrom=document.getElementById('rFrom').value||null;rTo=document.getElementById('rTo').value||null;renderReports();});
+document.getElementById('mClose').addEventListener('click',closeM);
+document.getElementById('overlay').addEventListener('click',function(e){if(e.target.id==='overlay')closeM();});
+document.getElementById('btnSettle').addEventListener('click',settle);
+document.getElementById('editMode').addEventListener('change',renderSettings);
+document.getElementById('btnSavePrices').addEventListener('click',function(){var ins=document.querySelectorAll('[data-pk]');for(var i=0;i<ins.length;i++)db.prices[ins[i].getAttribute('data-pk')]=parseInt(ins[i].value,10)||0;dirty();saveLS();toast('قیمت ذخیره شد');renderSvcs();});
+document.getElementById('btnBackup').addEventListener('click',dlJSON);
+document.getElementById('btnJson').addEventListener('click',dlJSON);
+document.getElementById('btnExcel').addEventListener('click',dlExcel);
+document.getElementById('btnImport').addEventListener('click',function(){document.getElementById('importFile').click();});
+document.getElementById('importFile').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){try{var d=JSON.parse(ev.target.result);if(!confirm('جایگزین شود؟'))return;db.orders=d.orders||[];db.nextOrderNum=d.nextOrderNum||1;db.prices={};for(var k in DEF)db.prices[k]=(d.prices&&d.prices[k]!=null)?d.prices[k]:DEF[k];db.settlements=d.settlements||[];db.trash=d.trash||[];db.lastSettlementDate=d.lastSettlementDate||null;dirty();saveLS();renderAll();toast('وارد شد');}catch(err){toast('فایل نامعتبر');}};r.readAsText(f);e.target.value='';});
+document.getElementById('btnClear').addEventListener('click',function(){if(!confirm('همه پاک شود؟'))return;db={orders:[],nextOrderNum:1,prices:{},settlements:[],trash:[],lastSettlementDate:null,dirty:true};for(var k in DEF)db.prices[k]=DEF[k];saveLS();renderAll();toast('پاک شد');});
+loadLS();renderAcc();updCopy();renderSvcs();recalc();renderAll();setSave();
+})();
+</script>
+</body>
+</html>
